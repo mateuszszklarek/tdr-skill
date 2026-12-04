@@ -69,15 +69,25 @@ under `--strict` (for example, a file that could not be parsed).
 
 ## Use the skill
 
-Copy the skill to where your agent finds skills. For Claude Code:
+1. Install `tdr` (see [Install](#install)) and check that `tdr --version` works.
+2. Copy the skill to where your agent finds skills. For Claude Code, in one project:
 
-```bash
-cp -R skills/tdr your-project/.claude/skills/tdr
-```
+   ```bash
+   cp -R skills/tdr your-project/.claude/skills/tdr
+   ```
 
-Or, for every project, copy it to `~/.claude/skills/tdr`. Then ask the agent to review the
-project's data models with TDR. `tdr` must be on `PATH`. The skill keeps the review
-read-only and writes its artifacts to a separate output directory.
+   Or copy it to `~/.claude/skills/tdr` to use it in every project.
+3. Start a new agent session in your project and ask:
+
+   > Review the data models in this project with TDR.
+
+The agent scans the project, decides each candidate from evidence in the code and docs,
+and reports confirmed, dismissed and uncertain findings with their evidence. It does not
+change your project; it writes its files (`scan.json`, `review.json`, `validation.json`,
+`verification.json`) to a separate output directory.
+
+The verdicts are not yet validated by blind evaluation, so treat them as suggestions to
+check.
 
 ## Rules
 
