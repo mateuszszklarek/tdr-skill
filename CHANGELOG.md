@@ -2,7 +2,7 @@
 
 The `tdr` CLI and the `tdr` skill are released together under one version.
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-04
 
 First public version.
 
