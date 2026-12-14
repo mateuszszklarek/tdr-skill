@@ -13,8 +13,9 @@ It has two parts:
 
 The CLI is useful alone; the skill only calls it.
 
-> **Status: early (0.1).** One rule, TDR001, is implemented. Its output and the skill are
-> not yet validated by blind evaluation. Expect false positives and gaps.
+> **Status: early (0.1).** One rule, TDR001, is implemented. On its first evaluation case
+> the skill passed 54 of 54 blind runs by an AI reviewer, in Swift, Rust and Kotlin. One
+> case is a small sample: expect false positives and gaps.
 
 ## Example
 
@@ -86,8 +87,8 @@ and reports confirmed, dismissed and uncertain findings with their evidence. It 
 change your project; it writes its files (`scan.json`, `review.json`, `validation.json`,
 `verification.json`) to a separate output directory.
 
-The verdicts are not yet validated by blind evaluation, so treat them as suggestions to
-check.
+The verdicts are validated by blind evaluation on one case so far, so treat them as
+suggestions to check.
 
 ## Rules
 
