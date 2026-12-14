@@ -338,15 +338,14 @@ pub fn verify_review(
     if validation.has_errors() {
         return Err(InvalidReview { validation });
     }
+    let candidates = scan.candidates_by_id();
     let results = review
         .decisions
         .iter()
         .filter_map(|decision| {
             let constraint = decision.constraint.as_ref()?;
-            let candidate = scan
-                .candidates
-                .iter()
-                .find(|candidate| candidate.candidate_id == decision.candidate_id)
+            let candidate = candidates
+                .get(decision.candidate_id.as_str())
                 .expect("validation checked every candidate ID");
             let group = verify_candidate(candidate, &constraint.expr)
                 .expect("validation checked every constraint");

@@ -4,6 +4,7 @@
 //! canonical order, so identical input yields identical bytes. The document holds no
 //! volatile run metadata (timestamps, durations, absolute paths).
 
+use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -133,6 +134,18 @@ pub struct FieldEntry {
 }
 
 impl ScanDocument {
+    /// Each candidate by its ID; for an ID listed twice, the first, as a search in
+    /// order would find it.
+    pub(crate) fn candidates_by_id(&self) -> BTreeMap<&str, &CandidateEntry> {
+        let mut index = BTreeMap::new();
+        for candidate in &self.candidates {
+            index
+                .entry(candidate.candidate_id.as_str())
+                .or_insert(candidate);
+        }
+        index
+    }
+
     /// Builds the document for `report`, computing its `scan_id`.
     #[must_use]
     pub fn new(report: &ScanReport) -> Self {

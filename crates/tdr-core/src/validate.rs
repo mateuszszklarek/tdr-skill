@@ -3,6 +3,8 @@
 //! Validation checks identity, coverage, evidence shape and constraint syntax. It does
 //! not and cannot check that the cited text supports the conclusion.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::Span;
@@ -152,14 +154,12 @@ pub fn validate(scan: &ScanDocument, review: &ReviewDocument) -> Validation {
             ),
         });
     }
-    let coverage = coverage(scan, review, &mut issues);
+    let candidates = scan.candidates_by_id();
+    let coverage = coverage(scan, &candidates, review, &mut issues);
     for (index, decision) in review.decisions.iter().enumerate() {
         let location = format!("decisions[{index}]");
         check_decision(&location, decision, &mut issues);
-        let candidate = scan
-            .candidates
-            .iter()
-            .find(|candidate| candidate.candidate_id == decision.candidate_id);
+        let candidate = candidates.get(decision.candidate_id.as_str());
         if let (Some(candidate), Some(constraint)) = (candidate, &decision.constraint) {
             check_constraint(&location, candidate, constraint, &mut issues);
         }
@@ -172,17 +172,20 @@ pub fn validate(scan: &ScanDocument, review: &ReviewDocument) -> Validation {
 }
 
 /// Accounts for every candidate, adding an issue for each gap.
-fn coverage(scan: &ScanDocument, review: &ReviewDocument, issues: &mut Vec<Issue>) -> Coverage {
+fn coverage(
+    scan: &ScanDocument,
+    candidates: &BTreeMap<&str, &CandidateEntry>,
+    review: &ReviewDocument,
+    issues: &mut Vec<Issue>,
+) -> Coverage {
     let mut coverage = Coverage {
         candidates: scan.candidates.len(),
         ..Coverage::default()
     };
+    let mut decisions: BTreeMap<&str, usize> = BTreeMap::new();
     for (index, decision) in review.decisions.iter().enumerate() {
-        if !scan
-            .candidates
-            .iter()
-            .any(|candidate| candidate.candidate_id == decision.candidate_id)
-        {
+        *decisions.entry(decision.candidate_id.as_str()).or_default() += 1;
+        if !candidates.contains_key(decision.candidate_id.as_str()) {
             coverage.unknown.push(decision.candidate_id.clone());
             issues.push(Issue {
                 code: IssueCode::UnknownCandidate,
@@ -193,12 +196,7 @@ fn coverage(scan: &ScanDocument, review: &ReviewDocument, issues: &mut Vec<Issue
     }
     for candidate in &scan.candidates {
         let id = &candidate.candidate_id;
-        match review
-            .decisions
-            .iter()
-            .filter(|decision| &decision.candidate_id == id)
-            .count()
-        {
+        match decisions.get(id.as_str()).copied().unwrap_or_default() {
             0 => {
                 coverage.missing.push(id.clone());
                 issues.push(Issue {
